@@ -88,6 +88,7 @@ ahmToJson <- function(ahm){
                  ## FIXME - Old AHMs may not have Location_Prefix filled in!
                  ## It should be http://s3.amazonaws.com/annotationhub/ or
                  ## https://bioconductorhubs.blob.core.windows.net/annotationhub
+                 ## or https://mghp.osn.xsede.org/bir190004-bucket01/AnnotationHub/
                  ## by default, for chain files it should be:
                  ## http://hgdownload.cse.ucsc.edu/
                  location_prefix=lst[['location_prefix']],

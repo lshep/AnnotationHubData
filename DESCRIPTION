@@ -1,7 +1,7 @@
 Package: AnnotationHubData
 Type: Package
 Title: Transform public data resources into Bioconductor Data Structures
-Version: 1.41.0
+Version: 1.41.1
 Encoding: UTF-8
 Authors@R: c(
 	person("Martin", "Morgan", role="ctb"),
@@ -20,7 +20,7 @@ Imports: GenomicFeatures, Rsamtools, rtracklayer, BiocGenerics,
     jsonlite, BiocManager, biocViews, BiocCheck, graph,
     AnnotationDbi, Biobase, Biostrings, DBI, Seqinfo,
     GenomeInfoDb (>= 1.45.5), OrganismDbi, RSQLite,
-    AnnotationForge, futile.logger (>= 1.3.0), XML, RCurl
+    AnnotationForge, futile.logger (>= 1.3.0), XML, RCurl, stringr
 Description: These recipes convert a wide variety and a growing number of
     public bioinformatic data sets into easily-used standard Bioconductor data
     structures.

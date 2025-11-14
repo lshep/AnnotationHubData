@@ -1,3 +1,14 @@
+CHANGES IN VERSION 1.41.0
+------------------------
+
+NEW FEATURES
+
+    o 1.41.1 Add helper function for rclone
+    
+BUG CORRECTION
+
+    o 1.41.1 Update default location
+
 CHANGES IN VERSION 1.29.0
 ------------------------
 

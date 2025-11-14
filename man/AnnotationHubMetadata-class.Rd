@@ -73,7 +73,7 @@ AnnotationHubMetadata(AnnotationHubRoot, SourceUrl, SourceType,
 		 Maintainer, ..., BiocVersion = BiocManager::version(),
 		 Coordinate_1_based = TRUE, Notes = NA_character_,
 		 DispatchClass, Location_Prefix =
-		 "https://bioconductorhubs.blob.core.windows.net/annotationhub/")
+		 "https://mghp.osn.xsede.org/bir190004-bucket01/AnnotationHub/")
 
 toJson(x)
 constructSeqInfo(species, genome)

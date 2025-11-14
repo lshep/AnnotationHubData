@@ -19,7 +19,8 @@ importMethodsFrom(rtracklayer,
     browserSession, "genome<-", getTable,
     import, "tableName<-", tableNames, track,
     "trackName<-", trackNames, ucscTableQuery, export
-)
+    )
+importFrom(stringr, str_trim)
 importFrom(Biobase, AnnotatedDataFrame, ExpressionSet)
 importFrom(Seqinfo, Seqinfo)
 importFrom(GenomeInfoDb, loadTaxonomyDb)
@@ -74,7 +75,7 @@ export(
     #postProcessMetadata,
     flog,
     upload_to_S3,
-    upload_to_azure,
+    upload_using_rclone,
     getImportPreparerClasses,
     makeAnnotationHubResource,
     HubMetadataFromJson,

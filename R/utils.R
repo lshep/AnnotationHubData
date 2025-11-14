@@ -111,28 +111,58 @@ upload_to_S3 <-
     TRUE
 }
 
+# This assumes rclone installed on system and that a remotename is configured in
+# rclone config with permissions to upload to given location 
+upload_using_rclone <- function(file, remotename, bucketname){
+
+    # rclone copyto -vvv PhyloProfileData osn:bir190004-bucket01/ExperimentHub/PhyloProfileData
+    # rclone copyto -vvv PhyloProfileData s3:experimenthub/PhyloProfileData
+    filename <- basename(file)
+    cmd <- "rclone"
+
+    ## temporary hack to upload to s3 too
+    if((remotename == "s3") & startsWith(bucketname, "https://mghp.osn.xsede.org/bir190004-bucket01")){
+        newbucketname <- paste0(tolower(basename(bucketname)), "/")
+    }else{
+        if((remotename == "osn") & startsWith(bucketname, "https://mghp.osn.xsede.org/bir190004-bucket01")){
+            newbucketname <- sub("^https://mghp\\.osn\\.xsede\\.org/", "",
+                                 bucketname)
+        }else{
+            newbucketname <- bucketname
+        }
+    }
+    bucketname <- newbucketname
+
+    args <- sprintf("copyto -vvv %s %s:%s%s", file, remotename, bucketname, filename)  
+    res <- system2(cmd, args)
+    if (res != 0)
+            stop(sprintf("Failed to upload %s to S3! Result was %s.", file, res))
+
+    
+    TRUE
+
+}
 
 ## new function to upload to azure
+## upload_to_azure <-
+##     function(file, sas)
+## {
+##     if(missing(sas)){
+##         sas = Sys.getenv("AZURE_SAS_URL", NA_character_)
+##     }
+##     if(is.na(sas)){
+##         stop("AZURE_SAS_URL environment variables is not set or given")
+##     }
+##     stopifnot(startsWith(prefix="https", sas))
+##     if(Sys.which("azcopy") == ""){
+##         stop("Please download azcopy")
+##     }
 
-upload_to_azure <-
-    function(file, sas)
-{
-    if(missing(sas)){
-        sas = Sys.getenv("AZURE_SAS_URL", NA_character_)
-    }
-    if(is.na(sas)){
-        stop("AZURE_SAS_URL environment variables is not set or given")
-    }
-    stopifnot(startsWith(prefix="https", sas))
-    if(Sys.which("azcopy") == ""){
-        stop("Please download azcopy")
-    }
-
-    args <- paste0("copy --recursive ", file, " '", sas, "'")
-    res <- system2("azcopy", args)
-    if (res != 0) stop(sprintf("Failed to upload %s to Azure!", file))
-    TRUE
-}
+##     args <- paste0("copy --recursive ", file, " '", sas, "'")
+##     res <- system2("azcopy", args)
+##     if (res != 0) stop(sprintf("Failed to upload %s to Azure!", file))
+##     TRUE
+## }
 
 
 

@@ -22,12 +22,12 @@ pushMetadata <- function(allAhms, url) {
     })
 }
 
-pushResources <- function(allAhms, uploadToRemote=TRUE, download=TRUE) {
+pushResources <- function(allAhms, uploadToRemote=TRUE, download=TRUE, remotename="osn") {
     flog(INFO, "processing and pushing data ...")
     res <- lapply(allAhms,
         function(xx) {
             tryCatch({
-                runRecipes(xx, uploadToRemote=uploadToRemote, download=download)
+                runRecipes(xx, uploadToRemote=uploadToRemote, download=download, remotename=remotename)
                 xx
             }, error=function(err) {
                 msg <- paste0("error in runRecipes():", conditionMessage(err))
@@ -100,8 +100,8 @@ setGeneric("runRecipes", signature="metadata",
 
 setMethod("runRecipes", "AnnotationHubMetadata",
           function(metadata, hubroot,
-                   uploadToRemote, download, ...)
-    {
+                   uploadToRemote, download, remotename, ...)
+{
         ## TODO: better way needed for deciding this:
         provider <- metadata(metadata)$DataProvider
         if (grepl("http://inparanoid", provider, fixed=TRUE) ||
@@ -130,15 +130,18 @@ setMethod("runRecipes", "AnnotationHubMetadata",
         ## upload to Remote
         if (uploadToRemote) {
             tryCatch({
-                fileToUpload <- file.path(metadata(metadata)$HubRoot,
-                                          metadata(metadata)$RDataPath)
-                res <- upload_to_azure(metadata(metadata)$HubRoot)
+                fileToUploadName <- file.path(metadata(metadata)$HubRoot,
+                                              metadata(metadata)$RDataPath)
+                fileToUpload <- file.path(metadata(metadata)$HubRoot, strsplit(metadata(metadata)$RDataPath, "/")[[1]][1])
+                #res <- upload_to_azure(metadata(metadata)$HubRoot)
+                upload_using_rclone(fileToUpload, remotename, bucketname=metadata(metadata)$Location_Prefix)
+                
                 ## delete local file
                 unlink(dir(metadata(metadata)$HubRoot, include.dirs=TRUE, full.names=TRUE), recursive=TRUE)
                 #system(paste0("rm ", shQuote(fileToUpload)))
             }, error=function(e){
                 flog(ERROR, "error uploading %s: %s",
-                     fileToUpload,
+                     fileToUploadName,
                      conditionMessage(e))
             }, finally={gc()})
         }
@@ -149,7 +152,9 @@ updateResources <- function(AnnotationHubRoot=file.path(getwd(),"Temp"),
                             BiocVersion=BiocManager::version(),
                             preparerClasses=getImportPreparerClasses(),
                             metadataOnly=TRUE, insert=FALSE,
-                            justRunUnitTest=FALSE, ...) {
+                            justRunUnitTest=FALSE, uploadToRemote=NULL,
+                            download=NULL, remotename=NULL, ...){
+    
     if (length(BiocVersion) > 1L)
         stop("BiocVersion must be a single version")
     if (!dir.exists(AnnotationHubRoot)) dir.create(AnnotationHubRoot, recursive=TRUE)
@@ -185,11 +190,13 @@ updateResources <- function(AnnotationHubRoot=file.path(getwd(),"Temp"),
 
     ## download, process and push data to appropriate location
     if (!metadataOnly) {
-        if (!exists("uploadToRemote"))
+        if (is.null(uploadToRemote))
             uploadToRemote <- TRUE
-        if (!exists("download"))
+        if (is.null(download))
             download <- TRUE
-        metadata <- pushResources(metadata, uploadToRemote, download)
+        if (is.null(remotename))
+            remotename <- "osn"
+       metadata <- pushResources(metadata, uploadToRemote, download, remotename)
     }
 
     ## if data push was successful insert metadata in db

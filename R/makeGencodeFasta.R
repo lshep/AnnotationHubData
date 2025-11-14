@@ -62,7 +62,7 @@ makeGencodeFastaToAHM <- function(currentMetadata,
           RDataClass = c("FaFile", "FaFile", "FaFile"),
           DispatchClass="FaFile",
           SourceType="FASTA",  
-          Location_Prefix="https://bioconductorhubs.blob.core.windows.net/annotationhub/",
+          Location_Prefix="https://mghp.osn.xsede.org/bir190004-bucket01/AnnotationHub/",
           RDataDateAdded = Sys.time(),
           Recipe="AnnotationHubData:::gencodeFastaToFaFile")) 
 }

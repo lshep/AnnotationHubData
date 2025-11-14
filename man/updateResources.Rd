@@ -17,9 +17,10 @@
 updateResources(AnnotationHubRoot, BiocVersion = BiocManager::version(),
                 preparerClasses = getImportPreparerClasses(),
                 metadataOnly = TRUE, insert = FALSE,
-                justRunUnitTest = FALSE, ...)
+                justRunUnitTest = FALSE, uploadToRemote = NULL,
+                download = NULL, remotename = NULL, ...)
 
-pushResources(allAhms, uploadToRemote = TRUE, download = TRUE)
+pushResources(allAhms, uploadToRemote = TRUE, download = TRUE, remotename="osn")
 
 pushMetadata(allAhms, url)
 }
@@ -58,9 +59,9 @@ pushMetadata(allAhms, url)
 
     When \code{insert = TRUE}, the "AH_SERVER_POST_URL" global option must
     be set to the http location of the AnnotationHubServer in the global
-    environment or .Rprofile. Additionally, azcopy command line tools
-    must be installed on the local machine to push files to Azure buckets.
-    See \link{upload_to_azure}.
+    environment or .Rprofile. Additionally, rclone command line tools
+    must be installed on the local machine to push files to remote buckets.
+    See \link{upload_using_rclone}.
   }
   \item{justRunUnitTest}{
     A \code{logical}. When TRUE, a small number of records (usually 5) are
@@ -74,11 +75,14 @@ pushMetadata(allAhms, url)
   }
   \item{uploadToRemote}{
     A \code{logical} indicating whether resources should be uploaded
-    to remote bioconductor default location. Currently Azure Data Lakes.
+    to remote bioconductor default location. Currently OSN.
   }
   \item{download}{
     A \code{logical} indicating whether resources should be downloaded from
     resource url.
+  }
+  \item{remotename}{
+    A \code{character} indicating profile in rclone config.
   }
   \item{\dots}{
     Arguments passed to other methods such as \code{regex}, \code{baseUrl},
@@ -117,7 +121,7 @@ pushMetadata(allAhms, url)
 \seealso{
   \itemize{
     \item \link{AnnotationHubMetadata}
-    \item \link{upload_to_azure}
+    \item \link{upload_using_rclone}
   }
 }
 
